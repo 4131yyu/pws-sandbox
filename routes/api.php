@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\LoanExtensionController;
 use App\Http\Controllers\Api\V1\LoanItemController;
 use App\Http\Controllers\Api\V1\LocationController;
+use App\Http\Controllers\Api\V1\MaintenanceController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\VendorController;
 use Illuminate\Support\Facades\Route;
@@ -219,6 +220,22 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.fines.pay');
         });
 
+        Route::middleware('can:manage-maintenances')->group(function (): void {
+            Route::apiResource('maintenances', MaintenanceController::class)
+                ->names([
+                    'index' => 'api.v1.maintenances.index',
+                    'store' => 'api.v1.maintenances.store',
+                    'show' => 'api.v1.maintenances.show',
+                    'update' => 'api.v1.maintenances.update',
+                    'destroy' => 'api.v1.maintenances.destroy',
+                ]);
+        });
+
+        Route::middleware('can:complete-maintenances')->group(function (): void {
+            Route::post('/maintenances/{maintenance}/complete', [MaintenanceController::class, 'complete'])
+                ->name('api.v1.maintenances.complete');
+        });
+
         Route::middleware('can:view-locations')->group(function (): void {
             Route::get('/locations', [LocationController::class, 'index'])
                 ->name('api.v1.locations.index');
@@ -237,6 +254,11 @@ Route::prefix('v1')->group(function (): void {
                 ]);
         });
     });
+});
+
+Route::middleware(['auth:api', 'can:complete-maintenances'])->group(function (): void {
+    Route::post('/maintenances/{maintenance}/complete', [MaintenanceController::class, 'complete'])
+        ->name('api.maintenances.complete');
 });
 
 Route::middleware(['auth:api', 'can:pay-fines'])->group(function (): void {
