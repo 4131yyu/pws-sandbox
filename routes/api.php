@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AnnouncementController;
 use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
@@ -65,6 +66,24 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/assets/{id}/restore', [AssetController::class, 'restore'])
             ->middleware('can:restore-assets')
             ->name('api.v1.assets.restore');
+
+        Route::middleware('can:view-announcements')->group(function (): void {
+            Route::get('/announcements', [AnnouncementController::class, 'index'])
+                ->name('api.v1.announcements.index');
+
+            Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
+                ->name('api.v1.announcements.show');
+        });
+
+        Route::middleware('can:manage-announcements')->group(function (): void {
+            Route::apiResource('announcements', AnnouncementController::class)
+                ->only(['store', 'update', 'destroy'])
+                ->names([
+                    'store' => 'api.v1.announcements.store',
+                    'update' => 'api.v1.announcements.update',
+                    'destroy' => 'api.v1.announcements.destroy',
+                ]);
+        });
 
         Route::middleware('can:view-locations')->group(function (): void {
             Route::get('/locations', [LocationController::class, 'index'])
