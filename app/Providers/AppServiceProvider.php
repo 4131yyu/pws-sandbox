@@ -32,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($email.'|'.$request->ip());
         });
 
+        Gate::define('manage-vendors', function (User $user): bool {
+            return in_array($user->role, [Role::Admin, Role::Petugas], true);
+        });
+
         Gate::define('manage-categories', function (User $user): bool {
             return in_array($user->role, [Role::Admin, Role::Petugas], true);
         });

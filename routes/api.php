@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\LoanExtensionController;
 use App\Http\Controllers\Api\V1\LoanItemController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\VendorController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -27,6 +28,17 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/auth/me', [AuthController::class, 'me'])
             ->name('api.v1.auth.me');
+
+        Route::middleware('can:manage-vendors')->group(function (): void {
+            Route::apiResource('vendors', VendorController::class)
+                ->names([
+                    'index' => 'api.v1.vendors.index',
+                    'store' => 'api.v1.vendors.store',
+                    'show' => 'api.v1.vendors.show',
+                    'update' => 'api.v1.vendors.update',
+                    'destroy' => 'api.v1.vendors.destroy',
+                ]);
+        });
 
         Route::middleware('can:manage-categories')->group(function (): void {
             Route::apiResource('categories', CategoryController::class)
