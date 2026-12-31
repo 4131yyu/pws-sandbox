@@ -17,9 +17,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $accounts = [
-            ['name' => 'Admin Kampus', 'email' => 'admin@kampus.ac.id', 'role' => Role::Admin],
-            ['name' => 'Petugas Peminjaman', 'email' => 'petugas@kampus.ac.id', 'role' => Role::Petugas],
-            ['name' => 'Mahasiswa Peminjam', 'email' => 'mahasiswa@kampus.ac.id', 'role' => Role::Mahasiswa],
+            ['name' => 'Admin Kampus', 'email' => 'admin@kampus.ac.id', 'role' => Role::Admin, 'password' => 'admin123'],
+            ['name' => 'Petugas Peminjaman', 'email' => 'petugas@kampus.ac.id', 'role' => Role::Petugas, 'password' => 'petugas123'],
+            ['name' => 'Mahasiswa Peminjam', 'email' => 'mahasiswa@kampus.ac.id', 'role' => Role::Mahasiswa, 'password' => 'mahasiswa123'],
         ];
 
         foreach ($accounts as $account) {
@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
                 ['email' => $account['email']],
                 [
                     'name' => $account['name'],
-                    'password' => 'password',
+                    'password' => $account['password'],
                     'role' => $account['role'],
                 ],
             );
