@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\FineController;
 use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\LoanExtensionController;
 use App\Http\Controllers\Api\V1\LoanItemController;
@@ -183,6 +184,29 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.loan-extensions.reject');
         });
 
+        Route::middleware('can:view-fines')->group(function (): void {
+            Route::get('/fines', [FineController::class, 'index'])
+                ->name('api.v1.fines.index');
+
+            Route::get('/fines/{fine}', [FineController::class, 'show'])
+                ->name('api.v1.fines.show');
+        });
+
+        Route::middleware('can:manage-fines')->group(function (): void {
+            Route::apiResource('fines', FineController::class)
+                ->only(['store', 'update', 'destroy'])
+                ->names([
+                    'store' => 'api.v1.fines.store',
+                    'update' => 'api.v1.fines.update',
+                    'destroy' => 'api.v1.fines.destroy',
+                ]);
+        });
+
+        Route::middleware('can:pay-fines')->group(function (): void {
+            Route::post('/fines/{fine}/pay', [FineController::class, 'pay'])
+                ->name('api.v1.fines.pay');
+        });
+
         Route::middleware('can:view-locations')->group(function (): void {
             Route::get('/locations', [LocationController::class, 'index'])
                 ->name('api.v1.locations.index');
@@ -201,6 +225,11 @@ Route::prefix('v1')->group(function (): void {
                 ]);
         });
     });
+});
+
+Route::middleware(['auth:api', 'can:pay-fines'])->group(function (): void {
+    Route::post('/fines/{fine}/pay', [FineController::class, 'pay'])
+        ->name('api.fines.pay');
 });
 
 Route::fallback(function () {
