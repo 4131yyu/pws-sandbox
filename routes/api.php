@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DepartmentController;
@@ -42,6 +43,28 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.departments.destroy',
                 ]);
         });
+
+        Route::middleware('can:view-assets')->group(function (): void {
+            Route::get('/assets', [AssetController::class, 'index'])
+                ->name('api.v1.assets.index');
+
+            Route::get('/assets/{asset}', [AssetController::class, 'show'])
+                ->name('api.v1.assets.show');
+        });
+
+        Route::middleware('can:manage-assets')->group(function (): void {
+            Route::apiResource('assets', AssetController::class)
+                ->only(['store', 'update', 'destroy'])
+                ->names([
+                    'store' => 'api.v1.assets.store',
+                    'update' => 'api.v1.assets.update',
+                    'destroy' => 'api.v1.assets.destroy',
+                ]);
+        });
+
+        Route::post('/assets/{id}/restore', [AssetController::class, 'restore'])
+            ->middleware('can:restore-assets')
+            ->name('api.v1.assets.restore');
 
         Route::middleware('can:view-locations')->group(function (): void {
             Route::get('/locations', [LocationController::class, 'index'])
