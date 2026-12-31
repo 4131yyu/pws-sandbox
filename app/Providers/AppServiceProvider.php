@@ -35,5 +35,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-categories', function (User $user): bool {
             return in_array($user->role, [Role::Admin, Role::Petugas], true);
         });
+
+        Gate::define('view-locations', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('manage-locations', function (User $user): bool {
+            return $user->role === Role::Admin;
+        });
     }
 }
