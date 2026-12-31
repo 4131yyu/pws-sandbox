@@ -120,6 +120,18 @@ class AppServiceProvider extends ServiceProvider
             return in_array($user->role, [Role::Admin, Role::Petugas], true);
         });
 
+        Gate::define('view-feedbacks', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('create-feedbacks', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('manage-feedbacks', function (User $user): bool {
+            return in_array($user->role, [Role::Admin, Role::Petugas], true);
+        });
+
         Gate::define('view-fines', function (User $user): bool {
             return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
         });

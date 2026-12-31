@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\FineController;
 use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\LoanExtensionController;
@@ -195,6 +196,28 @@ Route::prefix('v1')->group(function (): void {
 
             Route::post('/loan-extensions/{loan_extension}/reject', [LoanExtensionController::class, 'reject'])
                 ->name('api.v1.loan-extensions.reject');
+        });
+
+        Route::middleware('can:view-feedbacks')->group(function (): void {
+            Route::get('/feedbacks', [FeedbackController::class, 'index'])
+                ->name('api.v1.feedbacks.index');
+
+            Route::get('/feedbacks/{feedback}', [FeedbackController::class, 'show'])
+                ->name('api.v1.feedbacks.show');
+        });
+
+        Route::middleware('can:create-feedbacks')->group(function (): void {
+            Route::post('/feedbacks', [FeedbackController::class, 'store'])
+                ->name('api.v1.feedbacks.store');
+        });
+
+        Route::middleware('can:manage-feedbacks')->group(function (): void {
+            Route::apiResource('feedbacks', FeedbackController::class)
+                ->only(['update', 'destroy'])
+                ->names([
+                    'update' => 'api.v1.feedbacks.update',
+                    'destroy' => 'api.v1.feedbacks.destroy',
+                ]);
         });
 
         Route::middleware('can:view-fines')->group(function (): void {
