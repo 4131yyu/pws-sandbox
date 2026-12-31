@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\LoanController;
+use App\Http\Controllers\Api\V1\LoanItemController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\ReportController;
 use Illuminate\Support\Facades\Route;
@@ -131,6 +132,24 @@ Route::prefix('v1')->group(function (): void {
         Route::middleware('can:view-reports')->group(function (): void {
             Route::get('/reports/loans-summary', [ReportController::class, 'loansSummary'])
                 ->name('api.v1.reports.loans-summary');
+        });
+
+        Route::middleware('can:view-loan-items')->group(function (): void {
+            Route::get('/loan-items', [LoanItemController::class, 'index'])
+                ->name('api.v1.loan-items.index');
+
+            Route::get('/loan-items/{loan_item}', [LoanItemController::class, 'show'])
+                ->name('api.v1.loan-items.show');
+        });
+
+        Route::middleware('can:manage-loan-items')->group(function (): void {
+            Route::apiResource('loan-items', LoanItemController::class)
+                ->only(['store', 'update', 'destroy'])
+                ->names([
+                    'store' => 'api.v1.loan-items.store',
+                    'update' => 'api.v1.loan-items.update',
+                    'destroy' => 'api.v1.loan-items.destroy',
+                ]);
         });
 
         Route::middleware('can:view-locations')->group(function (): void {
