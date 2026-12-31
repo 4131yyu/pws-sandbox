@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\LoanController;
+use App\Http\Controllers\Api\V1\LoanExtensionController;
 use App\Http\Controllers\Api\V1\LoanItemController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -150,6 +151,36 @@ Route::prefix('v1')->group(function (): void {
                     'update' => 'api.v1.loan-items.update',
                     'destroy' => 'api.v1.loan-items.destroy',
                 ]);
+        });
+
+        Route::middleware('can:view-loan-extensions')->group(function (): void {
+            Route::get('/loan-extensions', [LoanExtensionController::class, 'index'])
+                ->name('api.v1.loan-extensions.index');
+
+            Route::get('/loan-extensions/{loan_extension}', [LoanExtensionController::class, 'show'])
+                ->name('api.v1.loan-extensions.show');
+        });
+
+        Route::middleware('can:create-loan-extensions')->group(function (): void {
+            Route::post('/loan-extensions', [LoanExtensionController::class, 'store'])
+                ->name('api.v1.loan-extensions.store');
+        });
+
+        Route::middleware('can:manage-loan-extensions')->group(function (): void {
+            Route::apiResource('loan-extensions', LoanExtensionController::class)
+                ->only(['update', 'destroy'])
+                ->names([
+                    'update' => 'api.v1.loan-extensions.update',
+                    'destroy' => 'api.v1.loan-extensions.destroy',
+                ]);
+        });
+
+        Route::middleware('can:process-loan-extensions')->group(function (): void {
+            Route::post('/loan-extensions/{loan_extension}/approve', [LoanExtensionController::class, 'approve'])
+                ->name('api.v1.loan-extensions.approve');
+
+            Route::post('/loan-extensions/{loan_extension}/reject', [LoanExtensionController::class, 'reject'])
+                ->name('api.v1.loan-extensions.reject');
         });
 
         Route::middleware('can:view-locations')->group(function (): void {

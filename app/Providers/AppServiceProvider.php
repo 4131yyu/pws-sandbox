@@ -92,6 +92,22 @@ class AppServiceProvider extends ServiceProvider
             return in_array($user->role, [Role::Admin, Role::Petugas], true);
         });
 
+        Gate::define('view-loan-extensions', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('create-loan-extensions', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('manage-loan-extensions', function (User $user): bool {
+            return in_array($user->role, [Role::Admin, Role::Petugas], true);
+        });
+
+        Gate::define('process-loan-extensions', function (User $user): bool {
+            return in_array($user->role, [Role::Admin, Role::Petugas], true);
+        });
+
         Gate::define('view-locations', function (User $user): bool {
             return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
         });
