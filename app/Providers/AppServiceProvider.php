@@ -60,6 +60,30 @@ class AppServiceProvider extends ServiceProvider
             return in_array($user->role, [Role::Admin, Role::Petugas], true);
         });
 
+        Gate::define('view-loans', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('create-loans', function (User $user): bool {
+            return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
+        });
+
+        Gate::define('manage-loans', function (User $user): bool {
+            return in_array($user->role, [Role::Admin, Role::Petugas], true);
+        });
+
+        Gate::define('cancel-loans', function (User $user): bool {
+            return $user->role === Role::Mahasiswa;
+        });
+
+        Gate::define('process-loans', function (User $user): bool {
+            return in_array($user->role, [Role::Admin, Role::Petugas], true);
+        });
+
+        Gate::define('view-reports', function (User $user): bool {
+            return $user->role === Role::Admin;
+        });
+
         Gate::define('view-locations', function (User $user): bool {
             return in_array($user->role, [Role::Mahasiswa, Role::Petugas, Role::Admin], true);
         });

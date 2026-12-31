@@ -5,7 +5,9 @@ use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\LocationController;
+use App\Http\Controllers\Api\V1\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -83,6 +85,52 @@ Route::prefix('v1')->group(function (): void {
                     'update' => 'api.v1.announcements.update',
                     'destroy' => 'api.v1.announcements.destroy',
                 ]);
+        });
+
+        Route::middleware('can:view-loans')->group(function (): void {
+            Route::get('/loans', [LoanController::class, 'index'])
+                ->name('api.v1.loans.index');
+
+            Route::get('/loans/{loan}', [LoanController::class, 'show'])
+                ->name('api.v1.loans.show');
+        });
+
+        Route::middleware('can:create-loans')->group(function (): void {
+            Route::post('/loans', [LoanController::class, 'store'])
+                ->name('api.v1.loans.store');
+        });
+
+        Route::middleware('can:manage-loans')->group(function (): void {
+            Route::apiResource('loans', LoanController::class)
+                ->only(['update', 'destroy'])
+                ->names([
+                    'update' => 'api.v1.loans.update',
+                    'destroy' => 'api.v1.loans.destroy',
+                ]);
+        });
+
+        Route::middleware('can:cancel-loans')->group(function (): void {
+            Route::post('/loans/{loan}/cancel', [LoanController::class, 'cancel'])
+                ->name('api.v1.loans.cancel');
+        });
+
+        Route::middleware('can:process-loans')->group(function (): void {
+            Route::post('/loans/{loan}/approve', [LoanController::class, 'approve'])
+                ->name('api.v1.loans.approve');
+
+            Route::post('/loans/{loan}/reject', [LoanController::class, 'reject'])
+                ->name('api.v1.loans.reject');
+
+            Route::post('/loans/{loan}/handover', [LoanController::class, 'handover'])
+                ->name('api.v1.loans.handover');
+
+            Route::post('/loans/{loan}/return', [LoanController::class, 'return'])
+                ->name('api.v1.loans.return');
+        });
+
+        Route::middleware('can:view-reports')->group(function (): void {
+            Route::get('/reports/loans-summary', [ReportController::class, 'loansSummary'])
+                ->name('api.v1.reports.loans-summary');
         });
 
         Route::middleware('can:view-locations')->group(function (): void {
