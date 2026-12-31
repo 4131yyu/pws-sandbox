@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\LocationController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,17 @@ Route::prefix('v1')->group(function (): void {
                     'show' => 'api.v1.categories.show',
                     'update' => 'api.v1.categories.update',
                     'destroy' => 'api.v1.categories.destroy',
+                ]);
+        });
+
+        Route::middleware('can:manage-departments')->group(function (): void {
+            Route::apiResource('departments', DepartmentController::class)
+                ->names([
+                    'index' => 'api.v1.departments.index',
+                    'store' => 'api.v1.departments.store',
+                    'show' => 'api.v1.departments.show',
+                    'update' => 'api.v1.departments.update',
+                    'destroy' => 'api.v1.departments.destroy',
                 ]);
         });
 
