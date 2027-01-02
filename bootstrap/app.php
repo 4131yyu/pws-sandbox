@@ -1,16 +1,16 @@
 <?php
 
-use App\Http\Middleware\EnsureRole;
-use App\Http\Middleware\ForceJsonResponse;
-use App\Http\Middleware\LogApiRequest;
+use App\Http\Middleware\EnsureRole; // FASE 0: CORE (Haekal)
+use App\Http\Middleware\ForceJsonResponse; // FASE 0: CORE (Haekal)
+use App\Http\Middleware\LogApiRequest; // FASE 0: CORE (Irham)
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
-use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenBlacklistedException;
-use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenExpiredException;
-use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenInvalidException;
+use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException; // FASE 0: CORE (Haekal)
+use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenBlacklistedException; // FASE 0: CORE (Haekal)
+use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenExpiredException; // FASE 0: CORE (Haekal)
+use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenInvalidException; // FASE 0: CORE (Haekal)
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,14 +20,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // === START FASE 0: CORE (Haekal) ===
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);
 
         $middleware->prepend(ForceJsonResponse::class);
+        // === END FASE 0: CORE (Haekal) ===
+
+        // === START FASE 0: CORE (Irham) ===
         $middleware->append(LogApiRequest::class);
+        // === END FASE 0: CORE (Irham) ===
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // === START FASE 0: CORE (Haekal) ===
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => true);
 
         $exceptions->render(function (TokenExpiredException $e) {
@@ -53,4 +59,5 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => 'Token tidak valid: '.$e->getMessage(),
             ], 401);
         });
+        // === END FASE 0: CORE (Haekal) ===
     })->create();

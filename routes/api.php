@@ -1,36 +1,41 @@
 <?php
 
-use App\Http\Controllers\Api\V1\AnnouncementController;
-use App\Http\Controllers\Api\V1\AssetController;
-use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\CategoryController;
-use App\Http\Controllers\Api\V1\DepartmentController;
-use App\Http\Controllers\Api\V1\FeedbackController;
-use App\Http\Controllers\Api\V1\FineController;
-use App\Http\Controllers\Api\V1\LoanController;
-use App\Http\Controllers\Api\V1\LoanExtensionController;
-use App\Http\Controllers\Api\V1\LoanItemController;
-use App\Http\Controllers\Api\V1\LocationController;
-use App\Http\Controllers\Api\V1\MaintenanceController;
-use App\Http\Controllers\Api\V1\ReportController;
-use App\Http\Controllers\Api\V1\VendorController;
+use App\Http\Controllers\Api\V1\AnnouncementController; // R8: announcements (Abiyyu)
+use App\Http\Controllers\Api\V1\AssetController; // R2: assets (Abiyyu)
+use App\Http\Controllers\Api\V1\AuthController; // FASE 0: CORE (Abiyyu)
+use App\Http\Controllers\Api\V1\CategoryController; // R1: categories (Abiyyu)
+use App\Http\Controllers\Api\V1\DepartmentController; // R7: departments (Abiyyu)
+use App\Http\Controllers\Api\V1\FeedbackController; // R12: feedbacks (Haekal)
+use App\Http\Controllers\Api\V1\FineController; // R10: fines (Irham)
+use App\Http\Controllers\Api\V1\LoanController; // R3: loans (Irham)
+use App\Http\Controllers\Api\V1\LoanExtensionController; // R9: loan-extensions (Irham)
+use App\Http\Controllers\Api\V1\LoanItemController; // R4: loan-items (Irham)
+use App\Http\Controllers\Api\V1\LocationController; // R5: locations (Haekal)
+use App\Http\Controllers\Api\V1\MaintenanceController; // R6: maintenances (Haekal)
+use App\Http\Controllers\Api\V1\ReportController; // R3: loans (Irham) - laporan
+use App\Http\Controllers\Api\V1\VendorController; // R11: vendors (Haekal)
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+    // === START FASE 0: CORE (Abiyyu) ===
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
         ->name('api.v1.auth.login');
 
     Route::post('/auth/refresh', [AuthController::class, 'refresh'])
         ->name('api.v1.auth.refresh');
+    // === END FASE 0: CORE (Abiyyu) ===
 
     Route::middleware('auth:api')->group(function (): void {
+        // === START FASE 0: CORE (Abiyyu) ===
         Route::post('/auth/logout', [AuthController::class, 'logout'])
             ->name('api.v1.auth.logout');
 
         Route::get('/auth/me', [AuthController::class, 'me'])
             ->name('api.v1.auth.me');
+        // === END FASE 0: CORE (Abiyyu) ===
 
+        // === START R11: vendors (Haekal) ===
         Route::middleware('can:manage-vendors')->group(function (): void {
             Route::apiResource('vendors', VendorController::class)
                 ->names([
@@ -41,7 +46,9 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.vendors.destroy',
                 ]);
         });
+        // === END R11: vendors (Haekal) ===
 
+        // === START R1: categories (Abiyyu) ===
         Route::middleware('can:manage-categories')->group(function (): void {
             Route::apiResource('categories', CategoryController::class)
                 ->names([
@@ -52,7 +59,9 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.categories.destroy',
                 ]);
         });
+        // === END R1: categories (Abiyyu) ===
 
+        // === START R7: departments (Abiyyu) ===
         Route::middleware('can:manage-departments')->group(function (): void {
             Route::apiResource('departments', DepartmentController::class)
                 ->names([
@@ -63,7 +72,9 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.departments.destroy',
                 ]);
         });
+        // === END R7: departments (Abiyyu) ===
 
+        // === START R2: assets (Abiyyu) ===
         Route::middleware('can:view-assets')->group(function (): void {
             Route::get('/assets', [AssetController::class, 'index'])
                 ->name('api.v1.assets.index');
@@ -85,7 +96,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/assets/{id}/restore', [AssetController::class, 'restore'])
             ->middleware('can:restore-assets')
             ->name('api.v1.assets.restore');
+        // === END R2: assets (Abiyyu) ===
 
+        // === START R8: announcements (Abiyyu) ===
         Route::middleware('can:view-announcements')->group(function (): void {
             Route::get('/announcements', [AnnouncementController::class, 'index'])
                 ->name('api.v1.announcements.index');
@@ -103,7 +116,9 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.announcements.destroy',
                 ]);
         });
+        // === END R8: announcements (Abiyyu) ===
 
+        // === START R3: loans (Irham) ===
         Route::middleware('can:view-loans')->group(function (): void {
             Route::get('/loans', [LoanController::class, 'index'])
                 ->name('api.v1.loans.index');
@@ -145,11 +160,14 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.loans.return');
         });
 
+        // R3 juga menambahkan laporan ringkasan peminjaman
         Route::middleware('can:view-reports')->group(function (): void {
             Route::get('/reports/loans-summary', [ReportController::class, 'loansSummary'])
                 ->name('api.v1.reports.loans-summary');
         });
+        // === END R3: loans (Irham) ===
 
+        // === START R4: loan-items (Irham) ===
         Route::middleware('can:view-loan-items')->group(function (): void {
             Route::get('/loan-items', [LoanItemController::class, 'index'])
                 ->name('api.v1.loan-items.index');
@@ -167,7 +185,9 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.loan-items.destroy',
                 ]);
         });
+        // === END R4: loan-items (Irham) ===
 
+        // === START R9: loan-extensions (Irham) ===
         Route::middleware('can:view-loan-extensions')->group(function (): void {
             Route::get('/loan-extensions', [LoanExtensionController::class, 'index'])
                 ->name('api.v1.loan-extensions.index');
@@ -197,7 +217,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/loan-extensions/{loan_extension}/reject', [LoanExtensionController::class, 'reject'])
                 ->name('api.v1.loan-extensions.reject');
         });
+        // === END R9: loan-extensions (Irham) ===
 
+        // === START R12: feedbacks (Haekal) ===
         Route::middleware('can:view-feedbacks')->group(function (): void {
             Route::get('/feedbacks', [FeedbackController::class, 'index'])
                 ->name('api.v1.feedbacks.index');
@@ -219,7 +241,9 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.feedbacks.destroy',
                 ]);
         });
+        // === END R12: feedbacks (Haekal) ===
 
+        // === START R10: fines (Irham) ===
         Route::middleware('can:view-fines')->group(function (): void {
             Route::get('/fines', [FineController::class, 'index'])
                 ->name('api.v1.fines.index');
@@ -242,7 +266,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/fines/{fine}/pay', [FineController::class, 'pay'])
                 ->name('api.v1.fines.pay');
         });
+        // === END R10: fines (Irham) ===
 
+        // === START R6: maintenances (Haekal) ===
         Route::middleware('can:manage-maintenances')->group(function (): void {
             Route::apiResource('maintenances', MaintenanceController::class)
                 ->names([
@@ -258,7 +284,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/maintenances/{maintenance}/complete', [MaintenanceController::class, 'complete'])
                 ->name('api.v1.maintenances.complete');
         });
+        // === END R6: maintenances (Haekal) ===
 
+        // === START R5: locations (Haekal) ===
         Route::middleware('can:view-locations')->group(function (): void {
             Route::get('/locations', [LocationController::class, 'index'])
                 ->name('api.v1.locations.index');
@@ -276,9 +304,11 @@ Route::prefix('v1')->group(function (): void {
                     'destroy' => 'api.v1.locations.destroy',
                 ]);
         });
+        // === END R5: locations (Haekal) ===
     });
 });
 
+// === DUPLIKAT CONTOH SALAH - JANGAN DITIRU (di luar prefix v1) ===
 Route::middleware(['auth:api', 'can:complete-maintenances'])->group(function (): void {
     Route::post('/maintenances/{maintenance}/complete', [MaintenanceController::class, 'complete'])
         ->name('api.maintenances.complete');
@@ -288,9 +318,12 @@ Route::middleware(['auth:api', 'can:pay-fines'])->group(function (): void {
     Route::post('/fines/{fine}/pay', [FineController::class, 'pay'])
         ->name('api.fines.pay');
 });
+// === END DUPLIKAT CONTOH SALAH ===
 
+// === START FASE 0: CORE (Abiyyu) ===
 Route::fallback(function () {
     return response()->json([
         'message' => 'Endpoint tidak ditemukan.',
     ], 404);
 })->name('api.fallback');
+// === END FASE 0: CORE (Abiyyu) ===
